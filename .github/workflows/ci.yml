@@ -128,7 +128,7 @@ jobs:
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/ardent-pack"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ChefTaco/magnus
+          repository: HiveMagnus/Magnus
           ref: main
           persist-credentials: false
           path: magnus

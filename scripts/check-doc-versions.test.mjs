@@ -24,15 +24,15 @@ test('own image and package references must name the current version', () => {
 });
 
 test('suite release links and claims name no version, except the retired 1.x launcher documents', () => {
-  assert.deepEqual(widget('[guide](https://github.com/ChefTaco/hive/blob/v1.2.2/UPGRADING.md)'), []);
-  assert.deepEqual(widget('[guide](https://github.com/ChefTaco/hive/blob/HEAD/README.md)'), []);
-  assert.deepEqual(widget('[x](https://github.com/ChefTaco/hive/blob/v3.14.3/README.md)\nsigned Hive 3.14.3 pins Widget 1.0.0.'), [
-    '1: Hive suite release link "ChefTaco/hive/blob/v3.14.3/" (allowed: 1.2.2)',
+  assert.deepEqual(widget('[guide](https://github.com/HiveMagnus/Hive/blob/v1.2.2/UPGRADING.md)'), []);
+  assert.deepEqual(widget('[guide](https://github.com/HiveMagnus/Hive/blob/HEAD/README.md)'), []);
+  assert.deepEqual(widget('[x](https://github.com/HiveMagnus/Hive/blob/v3.14.3/README.md)\nsigned Hive 3.14.3 pins Widget 1.0.0.'), [
+    '1: Hive suite release link "HiveMagnus/Hive/blob/v3.14.3/" (allowed: 1.2.2)',
     '2: release claim "Hive 3.14.3 pins" (name no version)',
     '2: pin claim "pins Widget 1.0.0" (allowed: 2.0.0)',
   ]);
-  assert.deepEqual(widget('https://github.com/ChefTaco/hive/releases/tag/v3.16.0'), [
-    '1: Hive suite release link "ChefTaco/hive/releases/tag/v3.16.0" (name no version)',
+  assert.deepEqual(widget('https://github.com/HiveMagnus/Hive/releases/tag/v3.16.0'), [
+    '1: Hive suite release link "HiveMagnus/Hive/releases/tag/v3.16.0" (name no version)',
   ]);
 });
 

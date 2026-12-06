@@ -363,7 +363,7 @@ describe('A2A server transport', () => {
       const publicCard = await (await fetch(`http://127.0.0.1:${address.port}/.well-known/agent-card.json`, { headers: { 'A2A-Version': '1.0' } })).json() as { skills?: { id?: string }[]; capabilities?: { extendedAgentCard?: boolean }; provider?: unknown };
       expect(publicCard.capabilities?.extendedAgentCard).toBe(true);
       // Without a2a.provider the card names Ardent, not Magnus.
-      expect(publicCard.provider).toEqual({ organization: 'Ardent', url: 'https://github.com/ChefTaco/Ardent' });
+      expect(publicCard.provider).toEqual({ organization: 'Ardent', url: 'https://github.com/HiveMagnus/Ardent' });
       expect(publicCard.skills?.some(skill => skill.id === 'assistant-team-result')).toBe(false);
       const anonymousCard = await fetch(`http://127.0.0.1:${address.port}/a2a/rest/extendedAgentCard`, { headers: { 'A2A-Version': '1.0' } });
       expect(anonymousCard.status).toBe(401);

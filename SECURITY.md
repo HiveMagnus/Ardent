@@ -9,7 +9,7 @@ Security fixes are released for the latest `3.x` version of `@hivemagnus/ardent`
 Please **do not** report security vulnerabilities through public GitHub issues.
 
 Report them privately through
-[GitHub private vulnerability reporting](https://github.com/ChefTaco/Ardent/security/advisories/new).
+[GitHub private vulnerability reporting](https://github.com/HiveMagnus/Ardent/security/advisories/new).
 Please include:
 
 - the affected version or commit

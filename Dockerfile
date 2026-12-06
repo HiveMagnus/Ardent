@@ -32,7 +32,7 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
     /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 LABEL org.opencontainers.image.title="ardent" \
       org.opencontainers.image.description="Optional native Ardent runtime export; inference remains external" \
-      org.opencontainers.image.source="https://github.com/ChefTaco/Ardent" \
+      org.opencontainers.image.source="https://github.com/HiveMagnus/Ardent" \
       org.opencontainers.image.licenses="Apache-2.0"
 WORKDIR /opt/ardent
 COPY --from=builder /opt/ardent/ ./

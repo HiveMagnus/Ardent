@@ -2,7 +2,7 @@
 
 Guidance for contributors (human or AI) working on Ardent, the headless agent
 runtime of the Hive:Magnus suite, published as `@hivemagnus/ardent`. It runs
-standalone or under [Magnus](https://github.com/ChefTaco/magnus), which installs
+standalone or under [Magnus](https://github.com/HiveMagnus/Magnus), which installs
 the pinned package on fleet nodes and manages its profiles. In a Hive suite,
 assistants are provisioned through Magnus's New Agent workflow
 (`./hive.sh ardent setup`); ArdentStudio and the UI (HiveXUI) reach profiles

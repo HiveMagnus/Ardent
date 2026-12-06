@@ -229,7 +229,7 @@ describe('Agent Card provider', () => {
     dirs.push(dir);
     await initTestProfile(dir);
     const text = await readFile(join(dir, 'config.yaml'), 'utf8');
-    expect(agentCardProvider(parseConfig(text))).toEqual({ organization: 'Ardent', url: 'https://github.com/ChefTaco/Ardent' });
+    expect(agentCardProvider(parseConfig(text))).toEqual({ organization: 'Ardent', url: 'https://github.com/HiveMagnus/Ardent' });
     const configured = parseConfig(text.replace(/^a2a:\n/m, 'a2a:\n  provider: { organization: Example Org, url: "https://agents.example.com" }\n'));
     expect(agentCardProvider(configured)).toEqual({ organization: 'Example Org', url: 'https://agents.example.com' });
     expect(() => parseConfig(text.replace(/^a2a:\n/m, 'a2a:\n  provider: { organization: Example Org, url: "ftp://agents.example.com" }\n'))).toThrow(/provider/);

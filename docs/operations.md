@@ -5,7 +5,7 @@ The native suite artifact, backup and retention, and journal quiescence. Part of
 ## Native suite artifact
 
 Build this repository's `Dockerfile` from the repository root, then select that
-reviewed immutable image ID or digest in a [Magnus](https://github.com/ChefTaco/magnus)
+reviewed immutable image ID or digest in a [Magnus](https://github.com/HiveMagnus/Magnus)
 checkout:
 
 ```bash

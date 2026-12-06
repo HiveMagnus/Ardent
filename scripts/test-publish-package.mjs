@@ -125,5 +125,5 @@ test('a client that does not carry the runtime version stops the whole release',
 
 test('the workflow documents the trusted publisher the client needs', () => {
   const text = readFileSync(new URL('../.github/workflows/publish.yml', import.meta.url), 'utf8');
-  assert.ok(text.includes('npm trust github @hivemagnus/ardent-client --file publish.yml --repo ChefTaco/Ardent --env npm-publish --allow-publish'));
+  assert.ok(text.includes('npm trust github @hivemagnus/ardent-client --file publish.yml --repo HiveMagnus/Ardent --env npm-publish --allow-publish'));
 });

@@ -24,7 +24,7 @@ import { ARTIFACT_TRANSFER_V2_URN, formatReprDigest, parseByteRange } from '@hiv
 
 /** The transfer-v2 capability this runtime advertises on its Agent Card. */
 /** The Agent Card provider: `a2a.provider`, else Ardent itself. */
-export const DEFAULT_AGENT_CARD_PROVIDER = { organization: 'Ardent', url: 'https://github.com/ChefTaco/Ardent' } as const;
+export const DEFAULT_AGENT_CARD_PROVIDER = { organization: 'Ardent', url: 'https://github.com/HiveMagnus/Ardent' } as const;
 export function agentCardProvider(config: ArdentConfig): { organization: string; url: string } {
   return config.a2a.provider ?? { ...DEFAULT_AGENT_CARD_PROVIDER };
 }

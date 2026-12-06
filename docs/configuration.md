@@ -338,7 +338,7 @@ to configured peers from the command line.
 
 ## Magnus Control tools
 
-Read-only fleet tools for a [Magnus](https://github.com/ChefTaco/magnus)
+Read-only fleet tools for a [Magnus](https://github.com/HiveMagnus/Magnus)
 Control API (fleet inventory, readiness, node health, dependency impact,
 anomalies, command status, and more). Enable them with
 `integrations.magnus_control.enabled: true` or `ARDENT_MAGNUS_CONTROL_TOOLS=true`.
