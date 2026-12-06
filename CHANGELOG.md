@@ -206,7 +206,7 @@ response gains `capabilities.cognitive_hooks`; the configuration schema gains `p
 - An error's HTTP status now comes from its type, not its message. Some answers change: an internal error whose message happened to contain words such as "missing", "invalid" or "timeout" is a `500 INTERNAL_ERROR` (it was 400 or 503); a peer that is not configured is `404` (it was 500); a fenced or draining profile is `503 NOT_ACCEPTING_WORK` (it was 500); a validation message without those words, a session opened for another context and a duplicate peer ID are `400` (they were 500); a HiveMem URL that is not valid is `503` (it was 400). Plugin route errors without a type keep the old classification.
 - `GET /api/v1/providers` reports `codex.auth_mode: not_selected` for a llama.cpp profile instead of starting a Codex App Server on every call; pass `?probe=codex` for the previous answer.
 - `execution.max_parallel_tasks` (and the deprecated `max_parallel_tools`) is no longer capped at 4: a profile that sets 5 to 16 now runs that many tasks at once. Set 4 to keep the previous concurrency.
-- The Agent Card `provider` is `{ organization: 'Ardent', url: 'https://github.com/ChefTaco/Ardent' }` unless `a2a.provider` sets it; it was always Magnus. A Magnus-managed profile that should name Magnus sets `a2a.provider`.
+- The Agent Card `provider` is `{ organization: 'Ardent', url: 'https://github.com/HiveMagnus/Ardent' }` unless `a2a.provider` sets it; it was always Magnus. A Magnus-managed profile that should name Magnus sets `a2a.provider`.
 - On first open, the store rewrites Mattermost `channel_inbound` rows that an earlier release seeded from channel history (Mattermost, no channel type, no task, no delivery) to `skipped_stale`, so those profiles can report idle. No action is needed.
 
 ### Added
@@ -503,4 +503,4 @@ The first release published from this repository.
 ## 2.1.1 and earlier
 
 Released from the Magnus monorepo. See the
-[Magnus changelog](https://github.com/ChefTaco/magnus/blob/main/CHANGELOG.md) for their notes.
+[Magnus changelog](https://github.com/HiveMagnus/Magnus/blob/main/CHANGELOG.md) for their notes.

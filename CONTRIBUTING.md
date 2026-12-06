@@ -12,7 +12,7 @@ npm run build
 ```
 
 Ardent is a single npm package, `@hivemagnus/ardent`. It runs standalone, or under
-[Magnus](https://github.com/ChefTaco/magnus) management, which installs it from npm.
+[Magnus](https://github.com/HiveMagnus/Magnus) management, which installs it from npm.
 
 ## Before opening a pull request
 

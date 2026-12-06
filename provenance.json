@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "repository": "https://github.com/ChefTaco/magnus",
+  "repository": "https://github.com/HiveMagnus/Magnus",
   "revision": "084a3292f4b459fe74c91af7e06b37d2aeb2774e",
   "source": "packages/ardent",
   "files": [

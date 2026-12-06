@@ -45,7 +45,7 @@ stored in an additive `emberfold_checkpoint_metadata` sidecar table. The initial
 integration retains existing budgets and uses the general continuity profile.
 
 For existing installations that must retain their runtime extensions, the node
-manager offers [context-only adoption](https://github.com/ChefTaco/magnus/blob/main/docs/ARDENT_CONTEXT_ADOPTION.md).
+manager offers [context-only adoption](https://github.com/HiveMagnus/Magnus/blob/main/docs/ARDENT_CONTEXT_ADOPTION.md).
 It stages the pinned adapter and engine without replacing the runtime, runs
 isolated provider acceptance, and verifies an actual old-runtime rollback.
 
@@ -89,7 +89,7 @@ ardent gateway run                       # management API, A2A, channels, jobs
 
 ### Under Magnus and in the Hive suite
 
-Each [Magnus](https://github.com/ChefTaco/magnus) release is built and tested
+Each [Magnus](https://github.com/HiveMagnus/Magnus) release is built and tested
 against one pinned Ardent version; Magnus's CHANGELOG names it, and
 `npm run ardent:latest:check` in a Magnus checkout fails while that pin is older
 than the latest Ardent release. Every Ardent release is followed by a Magnus
@@ -98,11 +98,11 @@ node agent; until then, managed nodes keep the pinned version.
 
 Magnus installs that pinned package on a node and creates profiles with its
 **New Agent** workflow, which always enables HiveMem. In a
-[Hive](https://github.com/ChefTaco/hive) suite installation, run
+[Hive](https://github.com/HiveMagnus/Hive) suite installation, run
 `./hive.sh ardent setup` after enrolling the host agent: it creates an
 `assistant` profile through Magnus and tests a real model response. See Hive's
-[Create an Ardent assistant](https://github.com/ChefTaco/hive/blob/main/deployment/FULL.md#create-an-ardent-assistant)
-and Magnus's [Ardent guide](https://github.com/ChefTaco/magnus/blob/main/docs/ARDENT.md).
+[Create an Ardent assistant](https://github.com/HiveMagnus/Hive/blob/main/deployment/FULL.md#create-an-ardent-assistant)
+and Magnus's [Ardent guide](https://github.com/HiveMagnus/Magnus/blob/main/docs/ARDENT.md).
 Ardent Project Studio and the UI reach those profiles only through Magnus.
 
 ## Documentation

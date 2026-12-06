@@ -12,7 +12,7 @@ name: Publish to npm
 # Each package needs its own trusted publisher on npmjs.com, and npm can configure one only for
 # a package that already exists. Before the first release that carries the client, an owner
 # publishes @hivemagnus/ardent-client once by hand (it then has no provenance), then runs:
-#   npm trust github @hivemagnus/ardent-client --file publish.yml --repo ChefTaco/Ardent --env npm-publish --allow-publish
+#   npm trust github @hivemagnus/ardent-client --file publish.yml --repo HiveMagnus/Ardent --env npm-publish --allow-publish
 # Check it with `npm trust list @hivemagnus/ardent-client`. Later releases publish it here.
 
 on:

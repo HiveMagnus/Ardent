@@ -15,12 +15,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ChefTaco/Ardent.git",
+    "url": "git+https://github.com/HiveMagnus/Ardent.git",
     "directory": "client"
   },
-  "homepage": "https://github.com/ChefTaco/Ardent/tree/main/client#readme",
+  "homepage": "https://github.com/HiveMagnus/Ardent/tree/main/client#readme",
   "bugs": {
-    "url": "https://github.com/ChefTaco/Ardent/issues"
+    "url": "https://github.com/HiveMagnus/Ardent/issues"
   },
   "type": "module",
   "sideEffects": false,

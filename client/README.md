@@ -1,6 +1,6 @@
 # @hivemagnus/ardent-client
 
-The supported remote client for [Ardent](https://github.com/ChefTaco/Ardent)
+The supported remote client for [Ardent](https://github.com/HiveMagnus/Ardent)
 profiles. It submits and follows tasks, team missions and previews, pages
 through filtered task history, reconnects dropped or rotated task streams from
 their cursor, cancels, pauses and resumes tasks, drives execution recovery
@@ -22,7 +22,7 @@ generated from Ardent's OpenAPI document.
 npm install @hivemagnus/ardent-client
 ```
 
-[Build a cited upgrade brief](https://github.com/ChefTaco/Ardent/tree/main/client/examples/upgrade-brief) with an editable rule, a typed artifact tool and an independent scoring rubric.
+[Build a cited upgrade brief](https://github.com/HiveMagnus/Ardent/tree/main/client/examples/upgrade-brief) with an editable rule, a typed artifact tool and an independent scoring rubric.
 
 ## Quick start
 
