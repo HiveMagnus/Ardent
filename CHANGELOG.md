@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 3.10.2 - 2026-12-06
+
+- Updates the Canvas Word codec to 1.3.0.
+
 ## 3.10.1 - 2026-12-04
 
 - Add journal support for checkpointed turns to load the uncovered transcript tail and reuse verified checkpoint sources with the matching Emberfold runtime. Source changes, metadata changes and other connections invalidate the validation cache.
