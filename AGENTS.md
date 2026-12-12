@@ -109,8 +109,8 @@ pinned document with `npm run openapi:write` and commit `openapi/ardent.json` an
 `client/src/generated.ts`. Magnus generates its own typed client from
 the published package, so a shape change also needs a Magnus update.
 
-Magnus deploys and manages Ardent agents, so **every Ardent release is followed
-by a Magnus release**: bump its `@hivemagnus/ardent` pins (root and agent
+Coordinate Ardent and its follow-up Magnus release in the same release window.
+After publishing Ardent, bump the Magnus `@hivemagnus/ardent` pins (root and agent
 `package.json`, agent `npm-shrinkwrap.json`), regenerate its typed client and
 contract (`npm run ardent:openapi:write`), allow any new management routes or
 actions in its node agent, and release the agent. Magnus's
@@ -149,6 +149,15 @@ npm run verify   # privacy tests, secret and private-data scans, document versio
 `npm run native:check` are end-to-end checks against the built CLI; CI runs
 them too. `npm run interop` runs A2A interoperability tests that need Python
 and the Python A2A SDK (see `scripts/run-interop.mjs`).
+
+## Stable release policy
+
+- Batch routine fixes into weekly patches and features into monthly minor releases.
+  Skip empty releases. Follow SemVer for breaking changes.
+- Expedite critical security fixes and repairs for broken installation or authentication.
+  Keep all required reviews, tests, signatures and publishing approvals.
+- Merge documentation and housekeeping to `main` without cutting a release.
+- Test exact `main` commits privately without public tags or publication. Never move release tags.
 
 ## Commits and releases
 
