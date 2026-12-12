@@ -1,6 +1,21 @@
 # Ardent
 
-Ardent is a headless TypeScript agent runtime. One process serves one
+Ardent lets developers run a headless AI agent with its own identity, tools and scheduled tasks.
+
+```console
+$ npx --yes @hivemagnus/ardent --help
+Usage: ardent [--env-file FILE] [--profile NAME | --profile-path DIR] <command>
+```
+
+**Try it on its own.** Run `npx --yes @hivemagnus/ardent --help` with Node.js to explore commands. See [Install](#install) to create a profile and connect a model.
+
+**In Hive 4.** The native runtime runs on an Agent server. Magnus on Ops manages the profile.
+
+[Hive:Magnus](https://hivemagnus.com/) · [Ardent guide](https://hivemagnus.com/guides/ardent.md)
+
+## Profiles
+
+One process serves one
 **profile**: a directory with a YAML config, a persona (`SOUL.md`,
 `IDENTITY.md`), skills, and private SQLite state. Ardent runs model turns
 against an OpenAI-compatible chat server (llama.cpp, vLLM, ...) or the Codex
