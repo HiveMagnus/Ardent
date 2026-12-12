@@ -1,0 +1,29 @@
+name: Question
+description: Ask about using Ardent.
+body:
+- type: markdown
+  attributes:
+    value: This issue is public. Remove credentials, host names, private data and identifying details.
+      Report security vulnerabilities privately using the [security policy](https://github.com/HiveMagnus/Ardent/security/policy).
+      For help across products, use [Hive Discussions](https://github.com/HiveMagnus/Hive/discussions).
+- type: textarea
+  id: version
+  attributes:
+    label: Version and environment
+    description: Include the release or commit, operating system and installation method.
+  validations:
+    required: false
+- type: textarea
+  id: question
+  attributes:
+    label: What would you like to do?
+    description: Describe your goal and where you need help.
+  validations:
+    required: true
+- type: textarea
+  id: tried
+  attributes:
+    label: What have you tried?
+    description: Link the guide or describe the step you reached.
+  validations:
+    required: false

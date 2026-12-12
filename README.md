@@ -166,6 +166,11 @@ separate rate-limit tests.
 
 See [AGENTS.md](AGENTS.md) for contributor guidance.
 
+## Community
+
+Ask usage questions and share examples in [Hive Discussions](https://github.com/HiveMagnus/Hive/discussions).
+For a reproducible bug, [open an issue in Ardent](https://github.com/HiveMagnus/Ardent/issues/new/choose).
+
 ## License
 
 Apache-2.0. The vendored A2A protocol definition in `protocol/` carries its own
