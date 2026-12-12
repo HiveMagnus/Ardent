@@ -1,6 +1,6 @@
 {
   "name": "@hivemagnus/ardent",
-  "version": "3.10.2",
+  "version": "3.10.3",
   "description": "Headless TypeScript agent runtime with A2A, scheduled jobs, skills, chat channels, and a plugin API",
   "keywords": [
     "agent",
