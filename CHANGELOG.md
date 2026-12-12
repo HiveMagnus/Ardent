@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Recognize Lucent 0.3.1 and 0.3.2 permanent projection rejections when checking
+  a stopped profile for backup. Pending deliveries still prevent an idle result.
+
 ## 3.10.2 - 2026-12-06
 
 - Updates the Canvas Word codec to 1.3.0.

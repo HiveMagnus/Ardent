@@ -162,6 +162,27 @@ describe('journal inspection', () => {
     expect(inspectJournalFile(busyPath)).toMatchObject({ idle: false, active: 3, unknown: 0, unsupported: 0 });
   });
 
+  it('allows a stopped Lucent 0.3.1+ profile with permanent rejections but holds pending projections', async () => {
+    const dir = await scratch();
+    const schema = await readFile(new URL('./fixtures/lucent-0.2-journal.sql', import.meta.url), 'utf8');
+    const stopped = `${schema}
+      CREATE TABLE lucent_projection_rejections_v1(revision TEXT PRIMARY KEY, status INTEGER NOT NULL);
+      INSERT INTO lucent_projection_v1 VALUES ('a','{}',NULL),('b','{}',NULL),('c','{}',NULL);
+      INSERT INTO lucent_projection_rejections_v1 VALUES ('a',400),('b',413),('c',422);`;
+    const inspect = (name: string, extra: string) => {
+      const path = join(dir, name);
+      synthetic(path, stopped + extra);
+      return inspectJournalFile(path);
+    };
+    expect(inspect('idle', '')).toMatchObject({ idle: true, active: 0, unsupported: 0 });
+    expect(inspect('pending', "INSERT INTO lucent_projection_v1 VALUES ('d','{}',NULL)"))
+      .toMatchObject({ idle: false, active: 1, unsupported: 0 });
+    expect(inspect('retry', "UPDATE lucent_projection_rejections_v1 SET status=503 WHERE revision='a'"))
+      .toMatchObject({ idle: false, active: 1, unsupported: 1 });
+    expect(inspect('drift', 'ALTER TABLE lucent_projection_rejections_v1 ADD COLUMN state TEXT'))
+      .toMatchObject({ idle: false, unsupported: 1 });
+  });
+
   it('treats schema drift and the closed admission fence as unsupported', async () => {
     const path = join(await scratch(), 'journal.sqlite');
     synthetic(path, `CREATE TABLE tasks (id TEXT PRIMARY KEY);
