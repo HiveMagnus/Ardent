@@ -53,7 +53,7 @@ export type JournalLedgerRule = { readonly kind: 'ledger' };
 /** A table with its own rule, described in `description`. */
 export type JournalSpecialRule = {
   readonly kind: 'special';
-  readonly rule: 'a2a_tasks' | 'a2a_team_child_claims' | 'a2a_request_receipts' | 'channel_inbound' | 'admission_fence' | 'task_recovery' | 'lucent_projection';
+  readonly rule: 'a2a_tasks' | 'a2a_team_child_claims' | 'a2a_request_receipts' | 'channel_inbound' | 'admission_fence' | 'task_recovery' | 'lucent_projection' | 'lucent_projection_rejections';
 };
 export type JournalTableRule = (JournalStateRule | JournalPassiveRule | JournalLedgerRule | JournalSpecialRule) & { readonly description: string };
 
@@ -140,6 +140,7 @@ const OPTIONAL_JOURNAL_TABLES: Readonly<Record<string, JournalTableRule>> = {
   lucent_policies_v1: passive('Cognitive policy versions.'),
   lucent_beliefs_v1: passive('Scoped self-model history.'),
   lucent_runs_v1: state('status', ['running'], [], ['completed','interrupted'], 'Admitted cognitive study.'),
+  lucent_projection_rejections_v1: {kind:'special',rule:'lucent_projection_rejections',description:'Permanent HiveMem rejections retained by Lucent.'},
   lucent_projection_v1: {kind:'special',rule:'lucent_projection',description:'Unpublished cognitive memory projections.'},
   lucent_beliefs_v2: state('status', [], [], ['proposed','testing','validated','refuted','retired'], 'Append-only self-model belief lineages; a belief under test waits for a study, not for the runtime.'),
   lucent_strategies_v1: passive('Agent-authored strategy revisions.'),
@@ -243,7 +244,20 @@ function inspectOpen(db: Database): JournalStatus {
       }
       switch (rule.rule) {
         case 'lucent_projection': {
-          if (!missing('revision', 'memory_id')) result.active = count('SELECT count(*) AS count FROM lucent_projection_v1 WHERE memory_id IS NULL');
+          if (missing('revision', 'memory_id')) break;
+          // Lucent 0.3.1+ keeps rejected payloads with no memory ID but never dispatches them again.
+          const pending = names.has('lucent_projection_rejections_v1')
+            ? `AND NOT EXISTS (SELECT 1 FROM lucent_projection_rejections_v1 r
+                 WHERE r.revision=p.revision AND r.status IN (400,413,422))` : '';
+          result.active = count(`SELECT count(*) AS count FROM lucent_projection_v1 p WHERE p.memory_id IS NULL ${pending}`);
+          break;
+        }
+        case 'lucent_projection_rejections': {
+          if (missing('revision', 'status')) break;
+          if (columns.has('state')) unsupported('unexpected state column');
+          const invalid = count(`SELECT count(*) AS count FROM lucent_projection_rejections_v1
+            WHERE revision IS NULL OR typeof(status) != 'integer' OR status NOT IN (400,413,422)`);
+          if (invalid) unsupported('invalid Lucent projection rejection', invalid);
           break;
         }
         case 'a2a_tasks': {
