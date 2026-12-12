@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.10.3 - 2026-12-12
+
 - Recognize Lucent 0.3.1 and 0.3.2 permanent projection rejections when checking
   a stopped profile for backup. Pending deliveries still prevent an idle result.
 
