@@ -1,6 +1,10 @@
 import { pathToFileURL } from 'node:url';
 
 // The native module bundles patched SQLite independently of the host Node version.
+// Keep this file self-contained, with the driver as its only package import: Magnus ships the
+// built file in its context overlay (packages/agent/build-context-bundle.mjs) next to the driver
+// alone, so it cannot use the shared copy in HiveCommon's `/sqlite`. Keep the version floor in
+// step with HiveCommon's SQLITE_MINIMUM_VERSION.
 import { DatabaseSync, StatementSync, backup, enhance } from '@photostructure/sqlite';
 
 
@@ -26,7 +30,6 @@ export function assertPatchedSqliteVersion(version: unknown): void {
   }
 }
 
-/** Application storage boundary. Keep transaction ownership on the same connection. */
 function applicationRow(row: unknown): unknown {
   if (row === undefined || row === null || typeof row !== 'object') return row;
   // SQLite BLOBs were Buffers at the application boundary before the driver
@@ -42,6 +45,7 @@ class Statement {
   *iterate(...parameters: unknown[]): IterableIterator<unknown> { for (const row of this.statement.iterate(...parameters)) yield applicationRow(row); }
 }
 
+/** Application storage boundary. Keep transaction ownership on the same connection. */
 export class Database {
   readonly #database: ReturnType<typeof enhance<DatabaseSync>>;
 
