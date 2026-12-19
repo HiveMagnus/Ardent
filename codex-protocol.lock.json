@@ -1,20 +1,22 @@
 {
-  "observed_cli_version": "0.172.0",
-  "installed_profile_cli_version": "0.156.1",
+  "observed_cli_version": "0.177.4",
+  "previous_verified_cli_versions": [
+    "0.172.0"
+  ],
+  "installed_profile_cli_version": "0.177.4",
   "generated_command": "codex app-server generate-ts --out <directory>",
   "source": "https://developers.openai.com/codex/app-server/",
   "dynamic_tools_in_observed_thread_start_schema": false,
   "required_capability": "capabilities.experimentalApi",
-  "verification": "2026-09-26 local ChatGPT OAuth wire probe against Codex CLI 0.157.1: dynamic tool call and completed item carried the result, but same-turn model final said output was invisible. Ardent's verified-result follow-up turn returned ARDENT_WIRE_OK with one registry call. Thread recovery was probed live against 0.172.0 on 2026-11-26 (thread_recovery_probe). A production profile CLI remains separately unverified.",
+  "verification": "2026-09-26 local ChatGPT OAuth wire probe against Codex CLI 0.157.1: dynamic tool call and completed item carried the result, but same-turn model final said output was invisible. Ardent's verified-result follow-up turn returned ARDENT_WIRE_OK with one registry call. Live thread recovery probes passed on CLI 0.172.0 on 2026-11-26 and CLI 0.177.4 on 2026-12-19.",
   "thread_resume_verified": true,
   "thread_read_items_verified": true,
   "thread_recovery_probe": {
-    "cli_version": "0.172.0",
-    "checked": "2026-11-26",
+    "cli_version": "0.177.4",
+    "checked": "2026-12-19",
     "command": "ARDENT_CODEX_LIVE_PROBE=1 node scripts/probe-codex-thread-recovery.mjs",
     "auth_mode": "chatgpt",
     "passed": true,
-    "thread_id_sha256_12": "554a85daaea8",
     "client_requests": [
       "initialize",
       "account/read",
@@ -23,11 +25,34 @@
       "turn/start",
       "thread/read",
       "thread/resume",
-      "thread/archive"
+      "thread/archive",
+      "config/read",
+      "mcpServerStatus/list"
     ],
-    "note": "Live probe on a signed-in local CLI (one durable thread, read-only dynamic tool). The App Server was killed (SIGKILL) right after the dynamicToolCall item completed. A new App Server's thread/read with includeTurns listed the interrupted turn (userMessage, dynamicToolCall) and the item id equalled the item/tool/call callId. Ardent's CodexHarnessBackend resume path (thread/read, thread/resume, turn/start) completed a turn on the same thread id that recalled a code word from the first turn, and a final thread/read showed both turns with the tool call item unchanged. The resumed model did not repeat the dynamic tool output (tool output visibility to the model is unchanged and not relied on)."
+    "note": "The live probe interrupted the App Server after one read-only dynamic tool call settled. A new server listed the original call under the same ID. Ardent resumed the same thread, recalled the original user code word, and completed without another tool call. A final read confirmed both turns and the original call ID. The probe thread was archived."
   },
-  "thread_recovery": "Execution recovery resumes an interrupted durable thread (thread/read with includeTurns listing every dynamicToolCall item, then thread/resume) only when both flags are true and the installed CLI is observed_cli_version (0.172.0, verified by thread_recovery_probe). With any other installed CLI, recovery restarts Codex tasks that never dispatched an effectful tool and holds the rest.",
+  "previous_thread_recovery_probes": [
+    {
+      "cli_version": "0.172.0",
+      "checked": "2026-11-26",
+      "command": "ARDENT_CODEX_LIVE_PROBE=1 node scripts/probe-codex-thread-recovery.mjs",
+      "auth_mode": "chatgpt",
+      "passed": true,
+      "thread_id_sha256_12": "554a85daaea8",
+      "client_requests": [
+        "initialize",
+        "account/read",
+        "model/list",
+        "thread/start",
+        "turn/start",
+        "thread/read",
+        "thread/resume",
+        "thread/archive"
+      ],
+      "note": "Live probe on a signed-in local CLI (one durable thread, read-only dynamic tool). The App Server was killed (SIGKILL) right after the dynamicToolCall item completed. A new App Server's thread/read with includeTurns listed the interrupted turn (userMessage, dynamicToolCall) and the item id equalled the item/tool/call callId. Ardent's CodexHarnessBackend resume path (thread/read, thread/resume, turn/start) completed a turn on the same thread id that recalled a code word from the first turn, and a final thread/read showed both turns with the tool call item unchanged. The resumed model did not repeat the dynamic tool output (tool output visibility to the model is unchanged and not relied on)."
+    }
+  ],
+  "thread_recovery": "Execution recovery requires both verification flags and a passing probe for the exact installed CLI version. A fresh App Server must list every dynamic tool call through thread/read with includeTurns before thread/resume. On an unverified version, recovery restarts Codex tasks that never dispatched an effectful tool and holds the rest.",
   "schema_check": {
     "cli_version": "0.172.0",
     "checked": "2026-11-26",
@@ -35,6 +60,6 @@
     "thread_read_include_turns": true,
     "thread_resume": true,
     "dynamic_tool_call_item_id": true,
-    "note": "Schema only, no model turn: the 0.172.0 protocol still has thread/read with includeTurns (deprecated for paginated threads in favour of thread/items/list), thread/resume, and dynamicToolCall thread items with an id, which is what thread recovery reads. Resuming a thread with a real CLI and account is still unverified, so both flags stay false."
+    "note": "The 0.172.0 schema includes thread/read with includeTurns, thread/resume, and dynamicToolCall items with an ID. This schema check preceded the live 0.172.0 recovery probe."
   }
 }
