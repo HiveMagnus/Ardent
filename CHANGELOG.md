@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 3.10.4 - 2026-12-19
+
+- Pin Emberfold core 0.11.2 for context fitting and durable checkpoint compaction. Checkpoint readers preserve compatibility with the preceding version.
+- Verify settled-thread recovery with Codex CLI 0.177.4 and retain support for the previously verified version.
+
 ## 3.10.3 - 2026-12-12
 
 - Recognize Lucent 0.3.1 and 0.3.2 permanent projection rejections when checking
