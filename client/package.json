@@ -51,6 +51,6 @@
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@hivemagnus/hive-common": "^0.12.2"
+    "@hivemagnus/hive-common": "^0.13.1"
   }
 }
