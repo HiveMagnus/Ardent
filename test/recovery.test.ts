@@ -11,7 +11,7 @@ import { createArdentApi } from '../src/api.js';
 import { definePlugin, type ArdentPlugin } from '../src/plugins.js';
 import { defineTool, type Tool, type ToolEffect } from '../src/tools.js';
 import { toolIdempotencyKey } from '../src/tool-scheduler.js';
-import { CODEX_PROTOCOL_LOCK } from '../src/codex-protocol.js';
+import { CODEX_PROTOCOL_LOCK, codexThreadRecoveryProblem } from '../src/codex-protocol.js';
 import Database from '../src/sqlite.js';
 import { initTestProfile } from './helpers.js';
 
@@ -653,8 +653,15 @@ describe('execution recovery: compatibility', () => {
 
   it('ships the Codex protocol lock thread-recovery flags it is tested against', async () => {
     const lock = JSON.parse(await readFile(new URL('../codex-protocol.lock.json', import.meta.url), 'utf8')) as Record<string, unknown>;
-    expect({ observed_cli_version: lock.observed_cli_version, thread_resume_verified: lock.thread_resume_verified, thread_read_items_verified: lock.thread_read_items_verified })
+    expect({ observed_cli_version: lock.observed_cli_version, previous_verified_cli_versions: lock.previous_verified_cli_versions,
+      thread_resume_verified: lock.thread_resume_verified, thread_read_items_verified: lock.thread_read_items_verified })
       .toEqual(CODEX_PROTOCOL_LOCK);
+  });
+
+  it('requires an exact live-tested Codex CLI version for thread recovery', () => {
+    expect(codexThreadRecoveryProblem('0.177.4')).toBeUndefined();
+    expect(codexThreadRecoveryProblem('0.172.0')).toBeUndefined();
+    expect(codexThreadRecoveryProblem('0.177.5')).toContain('Installed version 0.177.5 is unverified');
   });
 });
 
@@ -731,7 +738,7 @@ describe('execution recovery: Codex', () => {
     await run.restarted.resumeRecovered(run.env);
     expect(await settle(run.restarted, run.task.id)).toBe('completed');
     expect(run.restarted.store.events(run.task.id, 0, 500).find(event => event.kind === 'codex_thread_unverified')?.detail)
-      .toMatchObject({ restart: true, reason: expect.stringContaining(`verified for Codex CLI ${CODEX_PROTOCOL_LOCK.observed_cli_version}, not the installed 0.1.0`) });
+      .toMatchObject({ restart: true, reason: expect.stringContaining('Installed version 0.1.0 is unverified') });
   });
 
   it('(c) holds a task that dispatched an effectful tool when thread recovery is not verified in the lock', () => withLock({ thread_resume_verified: false }, async () => {
@@ -749,7 +756,7 @@ describe('execution recovery: Codex', () => {
     expect(await settle(run.restarted, run.task.id)).toBe('unknown');
     const recovery = run.restarted.recoveryFor(run.task.id);
     expect(recovery).toMatchObject({ status: 'unsupported', reason: { code: 'CODEX_THREAD_NOT_VERIFIABLE' } });
-    expect(recovery?.reason.message).toContain('not the installed 0.1.0');
+    expect(recovery?.reason.message).toContain('Installed version 0.1.0 is unverified');
     expect(await writes(run.side)).toHaveLength(1);
   });
 });
