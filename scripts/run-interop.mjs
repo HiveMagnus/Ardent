@@ -42,11 +42,14 @@ if (!process.env.ARDENT_A2A_PYTHON_V03) {
 }
 if (!process.env.ARDENT_HERMES_SOURCE) {
   if (!existsSync(join(hermesSource, '.git'))) {
-    run('git', ['clone', '--filter=blob:none', 'https://github.com/NousResearch/hermes-agent.git', hermesSource]);
+    // Fetch only the reviewed snapshot. A partial clone first materializes the
+    // current default branch and can exceed the remote's request budget.
+    run('git', ['init', '--quiet', hermesSource]);
+    run('git', ['remote', 'add', 'origin', 'https://github.com/NousResearch/hermes-agent.git'], { cwd: hermesSource });
   }
   const revision = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: hermesSource, encoding: 'utf8' });
   if (revision.status !== 0 || revision.stdout.trim() !== hermesRevision) {
-    run('git', ['fetch', '--depth=1', 'origin', hermesRevision], { cwd: hermesSource });
+    run('git', ['fetch', '--no-tags', '--depth=1', 'origin', hermesRevision], { cwd: hermesSource });
     run('git', ['checkout', '--detach', hermesRevision], { cwd: hermesSource });
   }
 }
