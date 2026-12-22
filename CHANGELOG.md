@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.10.5 - 2026-12-22
+
+- Pin Emberfold 0.11.3 for the Ardent runtime. Existing checkpoint readers remain compatible.
+
+- Update the runtime and remote client to use HiveCommon 0.13.1. Keep the existing API and checkpoint format.
+
 ## 3.10.4 - 2026-12-19
 
 - Pin Emberfold core 0.11.2 for context fitting and durable checkpoint compaction. Checkpoint readers preserve compatibility with the preceding version.
