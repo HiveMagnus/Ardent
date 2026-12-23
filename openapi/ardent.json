@@ -6016,6 +6016,197 @@
                       "maximum": 9007199254740991,
                       "description": "Number of tasks in the journal"
                     },
+                    "access": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "enforced",
+                            "unrestricted"
+                          ]
+                        },
+                        "isolation": {
+                          "type": "string",
+                          "enum": [
+                            "codex-read-only",
+                            "native"
+                          ]
+                        },
+                        "memory_scope": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "private",
+                            "project"
+                          ]
+                        },
+                        "extensions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        },
+                        "credentials": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "codex-account",
+                              "model-api",
+                              "memory",
+                              "research",
+                              "peer",
+                              "telegram",
+                              "mattermost",
+                              "control-read"
+                            ]
+                          }
+                        },
+                        "destinations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "service": {
+                                "type": "string",
+                                "enum": [
+                                  "model",
+                                  "memory",
+                                  "search",
+                                  "extraction",
+                                  "mattermost",
+                                  "telegram",
+                                  "control"
+                                ]
+                              },
+                              "origin": {
+                                "nullable": true,
+                                "type": "string",
+                                "maxLength": 300
+                              }
+                            },
+                            "required": [
+                              "service",
+                              "origin"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "contexts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "context": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "scheduled",
+                                  "peer",
+                                  "mission",
+                                  "preview"
+                                ]
+                              },
+                              "services": {
+                                "nullable": true,
+                                "maxItems": 64,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                }
+                              },
+                              "grants": {
+                                "nullable": true,
+                                "type": "object",
+                                "additionalProperties": {
+                                  "maxItems": 64,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  }
+                                }
+                              },
+                              "sampled_at": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              "tools": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+                                    },
+                                    "effect": {
+                                      "type": "string",
+                                      "enum": [
+                                        "read",
+                                        "memory-write",
+                                        "artifact-write",
+                                        "external-write"
+                                      ]
+                                    },
+                                    "extension": {
+                                      "type": "boolean"
+                                    },
+                                    "origins": {
+                                      "nullable": true,
+                                      "maxItems": 64,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "maxLength": 300
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "effect",
+                                    "extension",
+                                    "origins"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "denied": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,100}$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "context",
+                              "services",
+                              "grants",
+                              "sampled_at",
+                              "tools",
+                              "denied"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "isolation",
+                        "memory_scope",
+                        "extensions",
+                        "credentials",
+                        "destinations",
+                        "contexts"
+                      ],
+                      "additionalProperties": false
+                    },
                     "task_states": {
                       "description": "Number of tasks in each state",
                       "type": "object",

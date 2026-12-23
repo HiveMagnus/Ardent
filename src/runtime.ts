@@ -7,6 +7,7 @@ import { CodexHarnessBackend, CodexThreadUnverifiedError, compactWithCodex } fro
 import { LlamaCppBackend, type ChatMessage, type LlamaRequestOptions, type ModelToolCall, type ModelReply } from './llamacpp.js';
 import { HiveMemClient, isUnverifiedResearch, memoryContextLine } from './memory.js';
 import { registerMemoryTools } from './memory-tools.js';
+import { TaskAccess } from './tool-policy.js';
 import { registerNewsTools } from './news.js';
 import { registerMagnusControlTools } from './magnus-control.js';
 import { parseResearchBrief, repairObservedResearchFormat, repairResearchArrayStrings, type ResearchBrief } from './research.js';
@@ -100,6 +101,7 @@ export class ArdentRuntime {
   /** The agent's append-only development records. */
   readonly development: DevelopmentRecords;
   readonly tools = new ToolRegistry();
+  readonly access: TaskAccess;
   /** Visible reply text of running tasks, for live clients. Never journaled. */
   readonly liveText = new LiveTextHub();
   readonly #active = new Map<string, AbortController>();
@@ -144,6 +146,7 @@ export class ArdentRuntime {
   /** The instance part of this runtime's qualified references (`ARDENT_INSTANCE_REF`, else `local.<profile>`). */
   readonly instanceRef: string;
   constructor(readonly profileDir: string, readonly config: ArdentConfig, env: NodeJS.ProcessEnv = process.env) {
+    this.access = new TaskAccess(config.task_access);
     this.instanceRef = executionInstance(config.profile, env);
     this.store = new TaskStore(join(profileDir, 'state', 'ardent.sqlite'));
     this.recovered = this.store.recover({ enabled: config.execution.recovery.enabled });
@@ -163,7 +166,9 @@ export class ArdentRuntime {
       // Include a partially initialized plugin in cleanup, without retrying its setup.
       this.#plugins = [...this.#plugins, plugin];
       if (plugin.drain) this.#pluginsDrained = false;
+      const before = new Set(this.tools.names());
       await plugin.registerTools?.(ctx);
+      for (const name of this.tools.names()) if (!before.has(name)) this.access.markExtension(name);
     }
   }
   async prepareGateway(env: NodeJS.ProcessEnv = this.#pluginEnvironment): Promise<void> {
@@ -585,7 +590,9 @@ export class ArdentRuntime {
         this.liveText.push(taskId, chunk, step);
         pending.onText?.(chunk, step);
       };
-      void this.#execute(taskId, pending.env, onText, pending.resume === true).then(
+      void this.access.run(pending.task.context,
+        () => this.store.append(taskId, 'network_denied', { context: pending.task.context }),
+        () => this.#execute(taskId, pending.env, onText, pending.resume === true)).then(
         result => { this.liveText.end(taskId); settled(); pending.resolve(result); this.#notifySettled(taskId); },
         error => { this.liveText.end(taskId); settled(); pending.reject(error instanceof Error ? error : new Error('Task failed')); this.#notifySettled(taskId); }
       );
@@ -610,7 +617,10 @@ export class ArdentRuntime {
     const taskContext: ArdentTaskPluginContext = { ...pluginContext(this, env), task,
       baseTools: baseTools.list(task.context), ...(taskEnvelope ? { envelope: taskEnvelope } : {}),
       ...(recordedExecution ? { execution: recordedExecution.context } : {}) };
-    return { preview, skills, taskContext, taskTools: preview?.variation_of || preview?.evaluation ? new ToolRegistry() : pluginTaskTools(this.#plugins, taskContext) };
+    const selected = preview?.variation_of || preview?.evaluation ? new ToolRegistry() : pluginTaskTools(this.#plugins, taskContext);
+    const taskTools = this.access.scope(task.context, selected, taskContext.baseTools,
+      tool => this.store.append(task.id, 'network_denied', { context: task.context, tool }));
+    return { preview, skills, taskContext, taskTools };
   }
   /** Hold a resuming task as `unknown` with a recovery status an operator can act on. Never returns. */
   #hold(task: Task, status: 'awaiting_decision' | 'unsupported', why: RecoveryReason, attempt: number, reconcilable: (call: ToolInvocation) => boolean = () => false): never {

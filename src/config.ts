@@ -7,6 +7,7 @@ import YAML from 'yaml';
 import { z } from 'zod';
 import { instanceRefProblem } from './execution.js';
 import { conflict, invalidRequest } from './errors.js';
+import { ToolPolicySchema } from './tool-policy.js';
 import { configPolicyProblems } from './config-policy.js';
 
 const envName = /^[A-Z][A-Z0-9_]*$/;
@@ -58,6 +59,7 @@ export const DEFAULT_MAX_PARALLEL_TASKS = 3;
 export const MAX_PARALLEL_TOOLS_DEPRECATION = 'notice: execution.max_parallel_tools is deprecated: it limits tasks; set max_parallel_tasks';
 
 export const ConfigSchema = z.object({
+  task_access: ToolPolicySchema.optional(),
   schema_version: z.literal(1),
   profile: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   name: z.string().min(1).max(100),
