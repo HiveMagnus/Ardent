@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 3.11.0 - 2026-12-23
+
+- Configure per-context tool and network grants in `task_access`. The runtime
+  applies the policy after extension and mission checks. Omitting the policy
+  preserves existing behavior. See [Task access](docs/configuration.md#task-access).
+- Authenticated status reports credential purposes, service origins and
+  recent tool selections. The remote client includes the optional access report.
+- Update Hono to 4.13.28 so discarded HEAD responses release live subscriptions.
+
 ## 3.10.5 - 2026-12-22
 
 - Pin Emberfold 0.11.3 for the Ardent runtime. Existing checkpoint readers remain compatible.
