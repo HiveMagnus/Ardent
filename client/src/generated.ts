@@ -3464,6 +3464,39 @@ export interface operations {
                         backend: "llamacpp" | "codex";
                         /** @description Number of tasks in the journal */
                         tasks: number;
+                        access?: {
+                            /** @enum {string} */
+                            mode: "enforced" | "unrestricted";
+                            /** @enum {string} */
+                            isolation: "codex-read-only" | "native";
+                            /** @enum {string|null} */
+                            memory_scope: "private" | "project" | null;
+                            extensions: string[];
+                            credentials: ("codex-account" | "model-api" | "memory" | "research" | "peer" | "telegram" | "mattermost" | "control-read")[];
+                            destinations: {
+                                /** @enum {string} */
+                                service: "model" | "memory" | "search" | "extraction" | "mattermost" | "telegram" | "control";
+                                origin: string | null;
+                            }[];
+                            contexts: {
+                                /** @enum {string} */
+                                context: "direct" | "scheduled" | "peer" | "mission" | "preview";
+                                services: string[] | null;
+                                grants: {
+                                    [key: string]: string[];
+                                } | null;
+                                /** Format: date-time */
+                                sampled_at: string | null;
+                                tools: {
+                                    name: string;
+                                    /** @enum {string} */
+                                    effect: "read" | "memory-write" | "artifact-write" | "external-write";
+                                    extension: boolean;
+                                    origins: string[] | null;
+                                }[];
+                                denied: string[];
+                            }[];
+                        };
                         /** @description Number of tasks in each state */
                         task_states?: {
                             [key: string]: number;

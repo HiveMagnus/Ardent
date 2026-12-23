@@ -49,8 +49,12 @@ export function boundedNewsHandler(runtime: ArdentRuntime, env: NodeJS.ProcessEn
   return { input: BoundedNewsInput, effect: 'external', run: async ({ job, input, signal, attempt }) => {
     if (job.delivery.kind !== 'none') throw new Error('News source packet cannot deliver directly');
     const request = BoundedNewsInput.parse(input);
-    const tools = new ToolRegistry();
-    registerNewsTools(tools, runtime.config, runtime.artifacts, env);
+    const available = new ToolRegistry();
+    registerNewsTools(available, runtime.config, runtime.artifacts, env);
+    const tools = runtime.config.task_access
+      ? runtime.access.scope('scheduled', available, available.list('scheduled'),
+        tool => runtime.logger.warn('Scheduled research request denied', { tool }))
+      : available;
     const discoverySources = request.discovery_sources ?? [{ id: 'default', query: request.query,
       category: request.category, time_range: request.time_range, language: request.language,
       limit: request.limit, max_articles: request.max_articles, allow_hosts: [] },

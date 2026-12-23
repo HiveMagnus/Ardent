@@ -92,6 +92,7 @@ export type PreparedToolCall = { readonly tool: Tool; readonly input: unknown };
 
 export class ToolRegistry {
   readonly #tools = new Map<string, Tool>();
+  names(): string[] { return [...this.#tools.keys()]; }
   register(tool: Tool): void {
     if (this.#tools.has(tool.name)) throw new Error(`Duplicate tool: ${tool.name}`);
     this.#tools.set(tool.name, tool);

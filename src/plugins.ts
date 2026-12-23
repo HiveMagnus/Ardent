@@ -474,6 +474,13 @@ export function pluginJobHandlers(plugins: readonly ArdentPlugin[], ctx: ArdentP
     if (id in registry) throw new Error(`Duplicate job handler ${id} from plugin ${plugin.name}`);
     registry[id] = handler;
   }
+  if (ctx.runtimeAvailable && ctx.config.task_access) {
+    for (const [id, handler] of Object.entries(registry)) {
+      registry[id] = { ...handler, run: job => ctx.runtime.access.run('scheduled',
+        () => ctx.runtime.logger.warn('Job network request denied', { handler: id }),
+        () => handler.run(job)) };
+    }
+  }
   return registry;
 }
 

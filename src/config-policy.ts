@@ -84,6 +84,8 @@ const HOST_EDIT = 'edit config.yaml on the host to use another name';
  */
 export function configWriteProblems(next: ArdentConfig, baselines: readonly ArdentConfig[]): string[] {
   const problems: string[] = [];
+  if (!baselines.some(base => JSON.stringify(base.task_access) === JSON.stringify(next.task_access)))
+    problems.push('task_access can only be changed on the profile host');
   for (const field of [MANAGEMENT_TOKEN_FIELD, ...SECRET_FIELDS]) {
     const name = field.read(next);
     if (!name || baselines.some(baseline => field.read(baseline) === name) || field.words.some(word => name.includes(word))) continue;

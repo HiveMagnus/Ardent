@@ -407,3 +407,48 @@ An optional, owner-only `$ARDENT_HOME/model-policy/active.json` selects the
 Codex model and reasoning effort and configures context compaction for all
 profiles under that home. [`model-policy.default.json`](../model-policy.default.json)
 is a starting point; compaction is disabled until you enable it.
+
+## Task access
+
+A host operator can set `task_access` in the profile YAML and restart the
+profile. Management API edits cannot change this section. Omitted preserves
+existing behavior, reported as unrestricted by this policy. An empty object
+blocks all model tools and task-scoped fetches. For example, a local inference
+profile with a direct memory lookup could start with
+
+```yaml
+task_access:
+  direct:
+    services: [https://inference.example.com, https://memory.example.com]
+    tools:
+      hivemem_search: [https://memory.example.com]
+      skill_view: []
+  scheduled:
+    services: [https://inference.example.com]
+    tools:
+      news_search: [https://search.example.com]
+```
+
+Contexts are direct, peer, scheduled, mission and preview. Missing contexts,
+services and tools grant nothing. The runtime intersects the named tools with
+the tools selected for the actual task after plugin and mission checks.
+An empty tool origin list permits local work only. Service origins cover
+automatic task work such as model, memory and plugin hook calls. Scheduled
+job handlers use scheduled service grants. The built-in news job also needs
+the scheduled `news_collect` grant. A tool
+receives only its own list, including when reconciling an interrupted call.
+Use exact HTTP(S) origins with no credentials, paths, trailing slash or
+wildcards. Include both the extraction service and intended publisher for
+article requests. A redirect cannot expand fetch permission. Denials journal
+the context and tool without the target URL or payload.
+
+The authenticated status response reports the policy, configured service
+origins, credential purposes and latest selected tools per context since
+startup. Tool sets can differ for each mission. No sample means no selection
+has been observed. Credential purposes do not verify provider-side grants.
+
+The boundary applies to the model tool registry and global fetch during task
+execution. Reviewed plugins run in-process. Native sockets, subprocesses
+(including Codex), plugin activity outside tasks and scheduled jobs, channel transports
+and remote service traffic need their own network controls. Enforce publisher
+and redirect restrictions on search and extraction workers as well.

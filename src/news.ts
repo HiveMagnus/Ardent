@@ -1,3 +1,4 @@
+import { requireTaskOrigin } from './tool-policy.js';
 import { createHash } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
@@ -30,6 +31,7 @@ export async function publicUrl(value: string, resolveDns = true): Promise<strin
   let url: URL;
   try { url = new URL(value); } catch { throw new Error('Invalid public URL'); }
   if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password || (url.port && !['80', '443'].includes(url.port))) throw new Error('Only public HTTP(S) news URLs are supported');
+  if (resolveDns) requireTaskOrigin(url);
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
   if (!host.includes('.') || ['.local', '.internal', '.localhost', '.lan', '.home.arpa'].some(suffix => host.endsWith(suffix))) throw new Error('Only public HTTP(S) news URLs are supported');
   const addresses = isIP(host) ? [{ address: host, family: isIP(host) }] : resolveDns ? await lookup(host, { all: true }) : [];

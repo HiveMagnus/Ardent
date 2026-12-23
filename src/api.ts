@@ -23,6 +23,7 @@ import { OPENMETRICS_CONTENT_TYPE, renderMetrics } from './metrics.js';
 import { ArdentA2AClient } from './a2a-client.js';
 import { TelegramAdapter } from './telegram.js';
 import { MattermostAdapter } from './mattermost.js';
+import { AccessSummary } from './tool-policy.js';
 import { CatchupStatusSchema } from './channel-catchup.js';
 import { EventSchema, SessionMessageSchema, SessionSchema, TaskContext, TaskSchema, TaskState } from './store.js';
 import type { JobEngine } from './job-engine.js';
@@ -222,7 +223,7 @@ export function ardentOpenApi(): object {
       },
       '/api/v1/artifacts/imports/{id}': { get: { operationId: 'getArtifactImport', description: 'Import progress. error.code is TRANSFER_REQUIRES_V2 (peer lacks urn:hive:artifact-transfer:2 and the artifact is over 2 MiB), DIGEST_MISMATCH (bytes discarded; reissue to retry), TRANSFER_TOO_LARGE, TRANSFER_SOURCE_GONE, TRANSFER_INTERRUPTED (retries exhausted; reissue resumes) or another stable code.', security: [{ bearerAuth: [] }], parameters: [{ in: 'path', name: 'id', required: true, schema: { type: 'string', pattern: '^[a-f0-9]{32}$' } }], responses: { '200': jsonResponse('Import state', ArtifactImportSchema), '404': { description: 'Import absent' } } } },
       '/api/v1/status': { get: { operationId: 'getOperationalStatus', security: [{ bearerAuth: [] }], responses: { '200': jsonResponse('Active profile summary; capabilities.artifact_transfer is the highest artifact transfer version served', z.object({ version: z.string(), profile: z.string(), backend: z.enum(['llamacpp', 'codex']), tasks: z.number().int().describe('Number of tasks in the journal'),
-        task_states: z.record(z.string(), z.number().int()).optional().describe('Number of tasks in each state'), channels: z.object({ mattermost: z.object({ catchup: z.array(CatchupStatusSchema).describe('Latest missed-post catch-up walk per Mattermost channel') }) }), capabilities: z.object({ artifact_transfer: z.literal(2), task_variation: z.literal(1).optional(), evaluation: z.literal(1).optional(), extensions: z.record(z.string(), z.number().int().positive()).optional(), cognitive_hooks: z.array(z.number().int().positive()).optional().describe('Plugin capability versions whose cognitive hooks this runtime implements') }), recovery: RecoveryCounts.optional(),
+        access: AccessSummary.optional(), task_states: z.record(z.string(), z.number().int()).optional().describe('Number of tasks in each state'), channels: z.object({ mattermost: z.object({ catchup: z.array(CatchupStatusSchema).describe('Latest missed-post catch-up walk per Mattermost channel') }) }), capabilities: z.object({ artifact_transfer: z.literal(2), task_variation: z.literal(1).optional(), evaluation: z.literal(1).optional(), extensions: z.record(z.string(), z.number().int().positive()).optional(), cognitive_hooks: z.array(z.number().int().positive()).optional().describe('Plugin capability versions whose cognitive hooks this runtime implements') }), recovery: RecoveryCounts.optional(),
         jobs: z.object({ last_tick_error: z.object({ message: z.string(), at: z.string().datetime() }).nullable().describe('Last scheduler tick failure the gateway recorded, or null') }).optional() })) } } },
       '/api/v1/jobs/definitions/status': { get: { operationId: 'getJobDefinitionsStatus', security: [{ bearerAuth: [] }], responses: { '200': { description: 'Active profile job definition revision, digest, and redacted window status' }, '503': { description: 'Job engine unavailable' } } } },
       '/api/v1/profile': { get: { operationId: 'getProfile', security: [{ bearerAuth: [] }], responses: { '200': jsonResponse('Profile identity and path', z.object({ profile: z.string(), name: z.string(), product: z.string(), timezone: z.string(), path: z.string() })) } } },
@@ -366,7 +367,7 @@ export function createArdentApi(runtime: ArdentRuntime, loaded: LoadedConfig, en
   app.use('/api/v1/*', bodyLimit({ maxSize: MANAGEMENT_BODY_LIMIT_BYTES,
     onError: c => c.json({ error: { code: ErrorCode.tooLarge, message: `Request body exceeds ${MANAGEMENT_BODY_LIMIT_BYTES} bytes` } }, 413) }));
   app.get('/api/v1/status', c => { const tasks = runtime.store.taskCounts(); return c.json({ version: ARDENT_VERSION, profile: runtime.config.profile, backend: runtime.config.execution.backend,
-    tasks: tasks.total, task_states: tasks.by_state,
+    access: runtime.access.summary(runtime.config, env, runtime.plugins.map(plugin => plugin.name)), tasks: tasks.total, task_states: tasks.by_state,
     channels: { mattermost: { catchup: runtime.store.catchup.status('mattermost') } }, jobs: { last_tick_error: runtime.store.jobTickError() },
     capabilities: { artifact_transfer: 2, ...(runtime.config.execution.backend === 'llamacpp' ? { task_variation: 1, evaluation: 2 } : {}), extensions: Object.fromEntries(runtime.plugins.filter(p => Number.isSafeInteger(p.capabilityVersion) && p.capabilityVersion! > 0).map(p => [p.name, p.capabilityVersion])), cognitive_hooks: [...SUPPORTED_CAPABILITY_VERSIONS] }, recovery: runtime.store.executionState.counts() }); });
   app.get('/api/v1/jobs/definitions/status', async c => {
