@@ -121,6 +121,17 @@ describe('GET /api/v1/tasks pagination and filters', () => {
 });
 
 describe('task stream', () => {
+  it('releases the live subscription when HEAD discards the response stream', async () => {
+    const { runtime, app } = await setup();
+    const task = runtime.accept('Prompt', 'management');
+    const unsubscribe = vi.fn();
+    vi.spyOn(runtime.liveText, 'subscribe').mockReturnValue(unsubscribe);
+    const response = await app.request(`/api/v1/tasks/${task.id}/stream`, { method: 'HEAD', headers });
+    expect(response.status).toBe(200);
+    expect(response.body).toBeNull();
+    await vi.waitFor(() => expect(unsubscribe).toHaveBeenCalledOnce());
+  });
+
   it('wakes on a journal append instead of polling', async () => {
     const { runtime, app } = await setup();
     const task = runtime.accept('Prompt', 'management');
