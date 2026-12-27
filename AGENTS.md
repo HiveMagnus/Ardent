@@ -152,9 +152,10 @@ and the Python A2A SDK (see `scripts/run-interop.mjs`).
 
 ## Stable release policy
 
-- Publish at most one stable release per product per calendar day. Release only when needed.
-  Batch ready changes together. Use SemVer for fixes, features and breaking changes.
-- Prioritize critical security, installation and authentication fixes within the daily limit.
+- Release only when needed. Batch ready changes together. Use SemVer for fixes, features
+  and breaking changes. The limit of one stable release per calendar day applies only to
+  the overall Hive release, not to this repository.
+- Prioritize critical security, installation and authentication fixes.
   Keep all required reviews, tests, signatures and publishing approvals.
 - Merge documentation and housekeeping to `main` without cutting a release.
 - Test exact `main` commits privately without public tags or publication. Never move release tags.
