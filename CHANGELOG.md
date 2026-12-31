@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.11.1 - 2026-12-31
+
+- Require ws 8.23.4 or newer on the 8.x line for Mattermost connections.
+  This includes the [WebSocket denial-of-service fixes](https://github.com/websockets/ws/releases/tag/8.23.4).
+  The remote client API and plugin contract are unchanged.
+
 ## 3.11.0 - 2026-12-23
 
 - Configure per-context tool and network grants in `task_access`. The runtime
