@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,6 +98,15 @@ try {
   const sourcePackage = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
   if (packageJson.name !== sourcePackage.name || packageJson.version !== sourcePackage.version)
     throw new Error('Installed package identity differs');
+  // npm consumers resolve the manifest range independently of our development lock.
+  const wsFloor = packageJson.dependencies.ws.replace(/^\^/, '');
+  const wsVersion = dir => createRequire(join(dir, 'package.json'))('ws/package.json').version;
+  for (const version of [wsFloor, wsVersion(root), wsVersion(packageDir)]) {
+    if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Expected a stable ws version, got ${version}`);
+    const [major, minor, patch] = version.split('.').map(Number);
+    if (major < 8 || (major === 8 && (minor < 23 || (minor === 23 && patch < 4))))
+      throw new Error(`WebSocket DoS fixes require ws >=8.23.4, got ${version}`);
+  }
   await run(process.execPath, ['--input-type=module', '-e', "const sdk=await import('@hivemagnus/ardent/plugin-sdk');const db=new sdk.SqliteDatabase(':memory:');try{if(db.prepare('SELECT sqlite_version() AS version').get().version!=='3.54.1'||typeof sdk.loadPlugins!=='function')throw Error('Plugin SDK is unavailable')}finally{db.close()}"], { cwd: install });
   await run(process.execPath, ['--input-type=module', '-e', "const journal=await import('@hivemagnus/ardent/journal');if(journal.JOURNAL_POLICY_VERSION!==1||typeof journal.inspectJournal!=='function'||!journal.journalPolicy().tables.tasks)throw Error('Journal inspector is unavailable')"], { cwd: install });
   await run(process.execPath, ['-e', "const {DatabaseSync}=require(process.argv[1]);const db=new DatabaseSync(':memory:');if(db.prepare('select sqlite_version() v').get().v!=='3.54.1')throw Error('Unexpected embedded SQLite');db.close()", join(install, 'node_modules/@photostructure/sqlite')]);

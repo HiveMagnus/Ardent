@@ -199,12 +199,20 @@ describe.skipIf(!mattermostAvailable)('real Mattermost JSON store process (requi
       await connected;
       const missed = await fetch(`${base}/api/v4/posts`, { method: 'POST', headers: userHeaders, body: JSON.stringify({ channel_id: channel.id, message: 'After reconnect' }) });
       expect(missed.status).toBe(201);
+      const missedPost = await missed.json() as { id: string };
       const reconnectStop = new AbortController();
       const reconnected = adapter.connectOnce(reconnectStop.signal);
-      await until(async () => runtime.store.listByCaller(`mattermost:${bot.id}:${user.id}`).length === 3 ? true : undefined);
-      expect(model.requests).toHaveLength(4);
-      reconnectStop.abort();
-      await reconnected;
+      try {
+        // A task is recorded before the model call. Wait for this post's actual delivery.
+        await until(async () => runtime.store.db.prepare(
+          "SELECT 1 FROM channel_deliveries WHERE account=? AND update_id=? AND state='sent'"
+        ).get(bot.id, missedPost.id));
+        expect(runtime.store.listByCaller(`mattermost:${bot.id}:${user.id}`)).toHaveLength(3);
+        expect(model.requests).toHaveLength(4);
+      } finally {
+        reconnectStop.abort();
+        await reconnected;
+      }
     } finally { stop.abort(); runtime.close(); }
   }, 30000);
 
